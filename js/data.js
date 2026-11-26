@@ -8,7 +8,7 @@
 const PROFILE = {
   name: "Althaf Farrel Nauval Athallah",
   shortName: "Althaf Farrel",
-  role: S("UI/UX Designer & Front-End Developer"),
+  role: S("UI/UX Designer & Front/Back-End Developer"),
   intro: S(
   "I'm an Information Systems student at Telkom University Surabaya interested in UI/UX design and web development. I enjoy designing interfaces, developing front-end and back-end features, and building web applications from concept to implementation.",
   "Saya mahasiswa Sistem Informasi di Telkom University Surabaya yang tertarik pada UI/UX design dan pengembangan web. Saya senang merancang antarmuka, mengembangkan fitur front-end maupun back-end, serta membangun aplikasi web dari konsep hingga implementasi."),
