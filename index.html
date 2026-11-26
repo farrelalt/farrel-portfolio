@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Althaf Farrel — UI/UX Designer & Front-End Developer</title>
+  <meta name="description" content="Portfolio of Althaf Farrel Nauval Athallah, Information Systems student focused on UI/UX and front-end.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="nav"><div class="wrap nav-in">
+    <a class="brand" href="#top" id="brand"></a>
+    <div class="nav-r">
+      <nav><a href="#about" data-i18n="nav_about"></a><a href="#experience" data-i18n="nav_exp"></a><a href="#projects" data-i18n="nav_projects"></a><a href="#skills" data-i18n="nav_skills"></a><a href="#contact" data-i18n="nav_contact"></a></nav>
+      <div class="lang" role="group" aria-label="Language"><button data-lang="id" aria-pressed="false">ID</button><button data-lang="en" aria-pressed="false">EN</button></div>
+    </div>
+  </div></header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-text">
+        <h1 id="h-name"></h1>
+        <p class="hero-role" id="h-role"></p>
+        <p class="hero-intro" id="h-intro"></p>
+        <div class="btns"><a class="btn" href="#projects" data-i18n="btn_projects"></a><a class="btn ghost" href="#contact" data-i18n="btn_contact"></a></div>
+      </div>
+      <div class="hero-photo" id="h-photo"></div>
+    </section>
+
+    <section id="about" class="sec wrap"><h2 data-i18n="h_about"></h2><div class="sec-body"><div id="about-text"></div><div class="stats" id="stats"></div><div id="education"></div></div></section>
+    <section id="experience" class="sec wrap"><h2 data-i18n="h_exp"></h2><div class="sec-body" id="exp-list"></div></section>
+    <section id="projects" class="sec wrap"><h2 data-i18n="h_projects"></h2><div class="sec-body"><div class="grid" id="project-grid"></div></div></section>
+    <section id="skills" class="sec wrap"><h2 data-i18n="h_skills"></h2><div class="sec-body" id="skill-list"></div></section>
+    <section id="more" class="sec wrap"><h2 data-i18n="h_more"></h2><div class="sec-body"><div class="two"><div><h3 data-i18n="h_committee"></h3><div id="committee"></div></div><div><h3 data-i18n="h_certs"></h3><div id="certs"></div></div></div></div></section>
+    <section id="contact" class="sec wrap contact"><h2 data-i18n="h_contact"></h2><div class="sec-body"><p class="big" data-i18n="contact_big"></p><div class="btns" id="contact-links"></div></div></section>
+  </main>
+
+  <footer class="wrap foot" id="footer"></footer>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
