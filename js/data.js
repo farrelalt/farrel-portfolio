@@ -16,7 +16,7 @@ const PROFILE = {
   email: "farrelhimself2025@gmail.com",
   linkedin: "https://www.linkedin.com/in/althaffrl",
   github: "",                          // isi link GitHub, kosongkan jika belum ada
-  photo: "assets/images/profile.jpg",
+  photo: "assets/images/proilephoto.png",
   cv: "",                              // contoh: "assets/Althaf-Farrel-CV.pdf"
   about: [
   S(
