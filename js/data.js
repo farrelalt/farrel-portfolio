@@ -34,7 +34,28 @@ const PROFILE = {
     { value: "2",   label: S("Online businesses", "Bisnis online") }
   ]
 };
-
+const BUSINESSES = [
+  {
+    name: "lynxtrift",
+    category: S("Preloved and Trift Fashion Store", "Toko Fashion Preloved dan Trift"),
+    description: S(
+      "An online fashion store featuring curated preloved and trift clothing. Focused on product curation, pricing, dan digital marketing.",
+      "Toko fashion online yang menghadirkan pakaian preloved dan trift pilihan. Berfokus pada kurasi produk, penentuan harga, dan pemasaran digital."
+    ),
+    instagram: "https://www.instagram.com/lynxtrift/",
+    label: "Explore Store"
+  },
+  {
+    name: "Serenique",
+    category: S("Online Fashion Store", "Toko Fashion Online"),
+    description: S(
+      "An online fashion business focused on product management, customer relationships, and digital commerce.",
+      "Bisnis fashion online yang berfokus pada pengelolaan produk, hubungan pelanggan, dan perdagangan digital."
+    ),
+    instagram: "https://www.instagram.com/sereniquee.co/",
+    label: "Explore Store"
+  }
+];
 const EDUCATION = [
   { school: "Telkom University Surabaya",
     degree: S("Bachelor of Computer Science (Information Systems)", "Sarjana Ilmu Komputer (Sistem Informasi)"),

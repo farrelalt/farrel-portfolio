@@ -25,7 +25,27 @@ function render() {
       <div class="card-body"><h3>${p.title}</h3><p class="sub">${t(p.subtitle)}</p><p>${t(p.summary)}</p>
       <p class="meta">${t(p.period)} · ${t(p.role)}</p>${tags(p.skills.slice(0, 4))}</div>
     </a>`).join("");
+  $("business-grid").innerHTML = BUSINESSES.map(b => `
+  <article class="business-card">
+    <div class="business-card-body">
+      <span class="business-category">${t(b.category)}</span>
+      <h3>${b.name}</h3>
+      <p>${t(b.description)}</p>
 
+      <div class="business-links">
+        ${b.instagram ? `
+          <a href="${b.instagram}" target="_blank" rel="noopener" class="btn">
+            Instagram ↗
+          </a>` : ""}
+
+        ${b.marketplace ? `
+          <a href="${b.marketplace}" target="_blank" rel="noopener" class="btn ghost">
+            Marketplace ↗
+          </a>` : ""}
+      </div>
+    </div>
+  </article>
+`).join("");
   $("skill-list").innerHTML = SKILLS.map(s => `<div class="row"><div class="when">${t(s.name)}</div><div>${tags(s.items)}</div></div>`).join("");
   $("committee").innerHTML = COMMITTEES.map(c => `<div class="mini"><h4>${t(c.title)}</h4><p>${c.org} · ${t(c.period)}</p></div>`).join("");
   $("certs").innerHTML = CERTIFICATIONS.map(c => `<div class="mini"><h4>${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">${c.title}</a>` : c.title}</h4><p>${c.issuer} · ${t(c.period)}</p></div>`).join("");
