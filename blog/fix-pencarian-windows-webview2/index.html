@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start Windows menutup sendiri saat mengetik? Penyebabnya WebView2 | Althaf Farrel</title>
+  <meta name="description" content="Menu Start Windows 11 langsung menutup saat mengetik satu huruf. Begini cara menemukan penyebabnya lewat Event Viewer dan memperbaikinya.">
+  <meta name="theme-color" content="#8b5df6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/blog.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Althaf Farrel</a>
+      <nav class="nav" aria-label="Navigasi utama">
+        <a href="../../index.html">Beranda</a>
+        <a href="../index.html" aria-current="page">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="wrap-narrow article-head">
+      <h1>Start Windows menutup sendiri saat mengetik? Penyebabnya WebView2</h1>
+      <p class="meta">
+        <time datetime="2026-11-30">30 November 2026</time> · Troubleshooting Windows · 6 menit baca
+      </p>
+      <ul class="tags">
+        <li>windows</li>
+        <li>webview2</li>
+        <li>troubleshooting</li>
+      </ul>
+    </header>
+
+    <article class="wrap-narrow article-body">
+      <p>
+        Menu Start di laptop saya bisa dibuka, tetapi begitu saya mengetik satu huruf di kotak pencarian, menunya langsung menutup. Pada saat yang sama, fitur <strong>Berbagi</strong> dan add-in <strong>Mendeley Cite</strong> di Word menampilkan error “Fitur ini tidak dapat dimulai”.
+      </p>
+      <p>
+        Dua masalah yang tampak terpisah ini ternyata punya satu akar. Tulisan ini merangkum cara saya menemukannya dan langkah perbaikan yang saya jalankan.
+      </p>
+
+      <h2>Gejala</h2>
+      <ul>
+        <li>Menu Start terbuka, tetapi menutup sendiri begitu ada satu huruf diketik.</li>
+        <li>Fitur Word berbasis web gagal dengan pesan “Fitur ini tidak dapat dimulai”.</li>
+        <li>Laptop teman dengan akun dan Office yang sama berjalan normal, jadi masalahnya ada di laptop saya.</li>
+      </ul>
+
+      <h2>Menemukan penyebab lewat Event Viewer</h2>
+      <p>
+        Daripada menebak, lihat log crash Windows. Saat gejala sedang terjadi, buka Event Viewer.
+      </p>
+
+      <div class="code-block">
+        <span class="lang">Win + R</span>
+        <pre><code>eventvwr</code></pre>
+      </div>
+
+      <ol>
+        <li>Buka <strong>Windows Logs → Application</strong>.</li>
+        <li>Klik <strong>Filter Current Log…</strong>, lalu centang hanya <strong>Error</strong> dan <strong>Warning</strong>. Tanpa filter ini, error tertimbun ratusan log Information.</li>
+        <li>Cari entri <strong>Event ID 1000</strong> (sumber <em>Application Error</em>) dengan jam yang sama saat Start menutup.</li>
+      </ol>
+
+      <p>Isi log yang saya temukan:</p>
+
+      <div class="code-block">
+        <span class="lang">Event 1000, Application Error</span>
+        <pre><code>Faulting application name: msedgewebview2.exe, version: 158.0.4370.45
+Faulting module name: msedge.dll, version: 158.0.4370.45
+Exception code: 0xc0000005
+Faulting package-relative application ID: CortanaUI</code></pre>
+      </div>
+
+      <p>
+        Artinya, <code>msedgewebview2.exe</code> mengalami <em>access violation</em> (<code>0xc0000005</code>) ketika dipanggil oleh komponen pencarian Start. WebView2 adalah komponen browser yang dipakai Windows dan Office untuk menampilkan konten web di dalam aplikasi. Saat ia crash, semua yang bergantung padanya ikut gagal: panel hasil pencarian Start, dan add-in web di Word.
+      </p>
+
+      <div class="callout">
+        <p>
+          Tidak semua log berarti masalah. Event 4672 (Security) dan Event 4 dari AppModel-State hanya catatan rutin, begitu juga Event 257 dari Edge. Fokus pada log berlevel <strong>Error</strong> dengan nama aplikasi yang crash.
+        </p>
+      </div>
+
+      <h2>Langkah perbaikan</h2>
+      <p>
+        Jalankan berurutan. Untuk semua perintah, buka terminal tanpa Start: tekan <code>Ctrl + Shift + Esc</code>, pilih <strong>Run new task</strong>, ketik <code>cmd</code> atau <code>powershell</code>, lalu centang <strong>Create this task with administrative privileges</strong>.
+      </p>
+
+      <h3>1. Perbaiki file sistem</h3>
+      <p>Jalankan DISM dahulu, baru SFC. DISM bisa terlihat macet di sekitar 62–65 persen selama puluhan menit. Itu normal, biarkan sampai selesai.</p>
+
+      <div class="code-block">
+        <span class="lang">Command Prompt (administrator)</span>
+        <pre><code>DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow</code></pre>
+      </div>
+
+      <h3>2. Daftarkan ulang komponen Start dan Search</h3>
+
+      <div class="code-block">
+        <span class="lang">PowerShell (administrator)</span>
+        <pre><code>Get-AppxPackage -AllUsers Microsoft.Windows.StartMenuExperienceHost | ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register "$($_.InstallLocation)\AppXManifest.xml"}
+
+Get-AppxPackage -AllUsers *Microsoft.Windows.Search* | ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register "$($_.InstallLocation)\AppXManifest.xml"}</code></pre>
+      </div>
+
+      <p>Jika muncul tulisan merah, abaikan dahulu dan lanjut.</p>
+
+      <h3>3. Matikan saran pencarian web di Start</h3>
+      <p>Ini mengurangi ketergantungan Start pada WebView2 saat mencari.</p>
+
+      <div class="code-block">
+        <span class="lang">Command Prompt (administrator)</span>
+        <pre><code>reg add "HKCU\Software\Policies\Microsoft\Windows\Explorer" /v DisableSearchBoxSuggestions /t REG_DWORD /d 1 /f
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v BingSearchEnabled /t REG_DWORD /d 0 /f</code></pre>
+      </div>
+
+      <h3>4. Restart laptop</h3>
+      <p>
+        Langkah ini terlihat sepele, tetapi penting. Di laptop saya, Start masih crash setelah DISM dan SFC selesai. Baru setelah <strong>restart</strong>, Start dan Word kembali normal.
+      </p>
+
+      <div class="callout">
+        <p>
+          Saya tidak bisa memastikan langkah mana yang paling berpengaruh. Kemungkinan besar perbaikan dari DISM dan SFC baru aktif sepenuhnya setelah restart. Jika kamu menjalankan semuanya sekaligus, hasilnya bisa sama.
+        </p>
+      </div>
+
+      <h3>5. Jika masih crash: pasang ulang WebView2</h3>
+      <p>
+        Saya tidak memerlukan langkah ini, tetapi inilah yang akan saya coba berikutnya. Sesuaikan nomor versi dengan folder di <code>C:\Program Files (x86)\Microsoft\EdgeWebView\Application\</code>, lalu restart dan pasang lagi <em>Evergreen Standalone Installer</em> dari situs resmi WebView2.
+      </p>
+
+      <div class="code-block">
+        <span class="lang">Command Prompt (administrator)</span>
+        <pre><code>"C:\Program Files (x86)\Microsoft\EdgeWebView\Application\158.0.4370.45\Installer\setup.exe" --uninstall --msedgewebview --system-level --verbose-logging --force-uninstall</code></pre>
+      </div>
+
+      <h2>Tetap produktif selagi Start bermasalah</h2>
+      <p>Kamu tidak perlu Start untuk membuka alat-alat yang dibutuhkan:</p>
+      <ul>
+        <li><code>Win + R</code> lalu ketik <code>control</code>, <code>appwiz.cpl</code>, <code>services.msc</code>, atau <code>winword</code>.</li>
+        <li><code>Ctrl + Shift + Esc</code> lalu <strong>Run new task</strong> untuk menjalankan program apa pun.</li>
+      </ul>
+
+      <h2>Pelajaran</h2>
+      <ol>
+        <li>Jika dua fitur yang tampak tidak berhubungan gagal bersamaan, cari komponen yang sama-sama mereka pakai.</li>
+        <li>Event Viewer lebih cepat menunjukkan penyebab daripada menebak. Filter ke Error dan cari Event ID 1000.</li>
+        <li>Setelah perbaikan sistem, <strong>restart</strong> sebelum menyimpulkan bahwa perbaikannya gagal.</li>
+      </ol>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Althaf Farrel Nauval Athallah</div>
+  </footer>
+
+  <script src="../../js/blog.js" defer></script>
+</body>
+</html>
